@@ -57,3 +57,18 @@ class PricePrediction(models.Model):
 
     def __str__(self):
         return f"Prediction: {self.crop} at {self.market} on {self.prediction_date}"
+
+
+class PasswordResetRequest(models.Model):
+    STATUS_CHOICES = [
+        ('pending', 'Pending'),
+        ('completed', 'Completed'),
+    ]
+    user = models.ForeignKey(User, on_delete=models.CASCADE)
+    requested_at = models.DateTimeField(auto_now_add=True)
+    completed_at = models.DateTimeField(null=True, blank=True)
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='pending')
+    notification_seen = models.BooleanField(default=False)
+
+    def __str__(self):
+        return f"{self.user.username} - {self.status}"

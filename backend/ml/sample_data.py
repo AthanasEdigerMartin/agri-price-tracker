@@ -16,33 +16,56 @@ def generate_sample_data():
     central = Market.objects.get(name='Mbeya Central Market')
     soweto = Market.objects.get(name='Soweto Market')
     kariakoo = Market.objects.get(name='Kariakoo Mbeya')
+    ikuti = Market.objects.get(name='Ikuti')
+    sido = Market.objects.get(name='Sido')
+    sokomatola = Market.objects.get(name='Sokomatola')
+    nzovwe = Market.objects.get(name='Nzovwe')
+    magorofani = Market.objects.get(name='Magorofani')
+    iganjo = Market.objects.get(name='Iganjo')
 
-    crops = [maize, rice]
-    markets = [central, soweto, kariakoo]
-
-    # Base prices per crop per market (TZS per kg)
+    # Maize: 680-880 TZS/kg, Rice: 1850-2000 TZS/kg
     base_prices = {
-        (maize.id, central.id): 600,
-        (maize.id, soweto.id): 700,
-        (maize.id, kariakoo.id): 720,
-        (rice.id, central.id): 2200,
-        (rice.id, soweto.id): 2150,
-        (rice.id, kariakoo.id): 2250,
+        (maize.id, central.id): 700,
+        (maize.id, soweto.id): 720,
+        (maize.id, kariakoo.id): 730,
+        (maize.id, ikuti.id): 690,
+        (maize.id, sido.id): 710,
+        (maize.id, sokomatola.id): 740,
+        (maize.id, nzovwe.id): 700,
+        (maize.id, magorofani.id): 695,
+        (maize.id, iganjo.id): 685,
+        (rice.id, central.id): 1900,
+        (rice.id, soweto.id): 1880,
+        (rice.id, kariakoo.id): 1920,
+        (rice.id, ikuti.id): 1870,
+        (rice.id, sido.id): 1890,
+        (rice.id, sokomatola.id): 1910,
+        (rice.id, nzovwe.id): 1885,
+        (rice.id, magorofani.id): 1895,
+        (rice.id, iganjo.id): 1875,
     }
 
+    # Min/Max ranges per crop
+    price_ranges = {
+        maize.id: (680, 880),
+        rice.id: (1850, 2000),
+    }
+
+    crops = [maize, rice]
+    markets = [central, soweto, kariakoo, ikuti, sido, sokomatola, nzovwe, magorofani, iganjo]
     start_date = date(2023, 1, 1)
     records_created = 0
 
     for crop in crops:
+        min_price, max_price = price_ranges[crop.id]
         for market in markets:
             base = base_prices[(crop.id, market.id)]
-            for week in range(80):  # ~80 weeks of data
+            for week in range(196):
                 record_date = start_date + timedelta(weeks=week)
-                # Simulate realistic price fluctuation
-                fluctuation = random.uniform(-0.08, 0.12)
-                trend = week * 0.5  # slight upward trend over time
-                price = round(base + trend + (base * fluctuation), 2)
-                # Avoid duplicates
+                fluctuation = random.uniform(-0.03, 0.05)
+                trend = week * 0.15
+                price = base + trend + (base * fluctuation)
+                price = max(min_price, min(max_price, round(price, 2)))
                 if not PriceRecord.objects.filter(
                     crop=crop, market=market, date=record_date
                 ).exists():

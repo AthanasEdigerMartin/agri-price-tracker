@@ -1,6 +1,6 @@
 from rest_framework import serializers
 from django.contrib.auth import authenticate
-from .models import User, Crop, Market, PriceRecord, PricePrediction
+from .models import User, Crop, Market, PriceRecord, PricePrediction, PasswordResetRequest
 
 
 class UserSerializer(serializers.ModelSerializer):
@@ -71,3 +71,12 @@ class PricePredictionSerializer(serializers.ModelSerializer):
     class Meta:
         model = PricePrediction
         fields = '__all__'
+
+
+class PasswordResetRequestSerializer(serializers.ModelSerializer):
+    username = serializers.CharField(source='user.username', read_only=True)
+    email = serializers.CharField(source='user.email', read_only=True)
+
+    class Meta:
+        model = PasswordResetRequest
+        fields = ['id', 'username', 'email', 'requested_at', 'status']
